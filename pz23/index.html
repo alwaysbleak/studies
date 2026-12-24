@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StudGuest — ПЗ №23</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#07100f; --card:#0f1b19; --card2:#142422; --card3:#1a2f2c;
+  --text:#eefaf6; --muted:#8fa9a3; --line:#223b37;
+  --p:#14b8a6; --p2:#0ea5e9; --p-ink:#7ff0e0; --soft:rgba(20,184,166,.14);
+  --grad:linear-gradient(135deg,#0f8f83,#0e7490);
+  --ok:#4ade80; --okS:rgba(74,222,128,.13);
+  --warn:#fbbf24; --warnS:rgba(251,191,36,.13);
+  --bad:#fb7185; --badS:rgba(251,113,133,.13);
+  --info:#38bdf8; --infoS:rgba(56,189,248,.13);
+  --sh:0 18px 40px rgba(0,0,0,.26); --sh-sm:0 8px 22px rgba(0,0,0,.18);
+  --hero:linear-gradient(120deg,#0a3a36 0%,#0f766e 48%,#0e7490 100%);
+  --hero-shadow:0 18px 44px rgba(13,148,136,.28);
+  --a-bg1:rgba(20,184,166,.32); --a-bg2:rgba(14,165,233,.24);
+}
+[data-theme=light]{
+  --bg:#f3f2ea; --card:#fffefa; --card2:#f1f3ec; --card3:#e7ede7;
+  --text:#10201d; --muted:#5f736e; --line:#dbe5df;
+  --p:#0d9488; --p2:#0284c7; --p-ink:#0f766e; --soft:#dcf5ef;
+  --ok:#15803d; --okS:#dcfce7;
+  --warn:#b45309; --warnS:#fef3c7;
+  --bad:#be123c; --badS:#ffe4e6;
+  --info:#0369a1; --infoS:#e0f2fe;
+  --sh:0 14px 34px rgba(16,32,29,.08); --sh-sm:0 5px 16px rgba(16,32,29,.06);
+  --hero:linear-gradient(120deg,#0b4a44 0%,#0f766e 48%,#0e7490 100%);
+  --hero-shadow:0 18px 40px rgba(13,116,110,.25);
+  --a-bg1:rgba(20,184,166,.22); --a-bg2:rgba(14,165,233,.16);
+}
+body{
+  margin:0;font-family:'Onest',Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-size:14px;line-height:1.5;background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;transition:background-color .25s,color .25s;
+}
+::selection{background:var(--p);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--p) 40%,var(--card2));border-radius:99px;border:2px solid var(--bg)}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.hide{display:none!important}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+
+/* ── Кнопки ──────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border:1px solid transparent;border-radius:12px;
+  font-weight:700;font-size:13px;white-space:nowrap;
+  transition:transform .15s,box-shadow .2s,background .2s,border-color .2s,color .2s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-p{background:var(--grad);color:#fff;box-shadow:0 8px 18px rgba(13,148,136,.28)}
+.btn-p:hover{box-shadow:0 11px 24px rgba(13,148,136,.36)}
+.btn-g{background:var(--card2);color:var(--text);border-color:var(--line)}
+.btn-g:hover{border-color:var(--p);color:var(--p-ink)}
+.btn-s{background:var(--soft);color:var(--p-ink)}
+.btn-d{background:var(--badS);color:var(--bad)}
+.btn-w{background:#fff;color:#0f4c47}
+.btn-w:hover{box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.btn-t{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.26)}
+.btn-t:hover{background:rgba(255,255,255,.22)}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:9px}
+
+/* ── Вход / выбор роли ───────────────────────────── */
+.auth{
+  min-height:100vh;display:grid;place-items:center;padding:24px;color:var(--text);
+  background:
+    radial-gradient(60% 80% at 12% 10%,var(--a-bg1),transparent 60%),
+    radial-gradient(50% 70% at 88% 90%,var(--a-bg2),transparent 60%),
+    var(--bg);
+}
+.auth-card{
+  width:min(920px,100%);padding:40px;border:1px solid var(--line);border-radius:32px;background:var(--card);
+  background:color-mix(in srgb,var(--card) 84%,transparent);box-shadow:var(--sh);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#14b8a6,#0ea5e9);
+  display:grid;place-items:center;font-weight:800;color:#fff;letter-spacing:-.02em;box-shadow:0 8px 22px rgba(20,184,166,.35);
+}
+.brand strong{font-size:15.5px;letter-spacing:-.01em}
+.brand small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+.auth h1{margin:26px 0 8px;font-size:clamp(27px,4vw,38px);line-height:1.1;letter-spacing:-.035em;font-weight:800}
+.auth .lead{margin:0 0 28px;max-width:650px;color:var(--muted);font-size:14.5px;line-height:1.6}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.role{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:22px;
+  background:var(--card2);border:1px solid var(--line);
+  transition:transform .2s,box-shadow .2s,border-color .2s,background .2s;
+}
+.role::after{content:'';position:absolute;right:-45px;top:-45px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,var(--soft),transparent 68%);pointer-events:none}
+.role:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--p) 55%,var(--line));background:var(--card);box-shadow:var(--sh-sm)}
+.role h3{position:relative;margin:0;font-size:18px;letter-spacing:-.02em}
+.role p{position:relative;flex:1;margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+.role .btn{position:relative;align-self:flex-start;margin-top:4px}
+.ricon{position:relative;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--p-ink)}
+.ricon .icon{width:24px;height:24px}
+.auth-foot{margin-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:12px}
+
+/* ── Каркас приложения ───────────────────────────── */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  position:sticky;top:0;display:flex;flex-direction:column;gap:16px;flex-shrink:0;width:256px;height:100vh;padding:20px 14px;overflow:auto;
+  background:var(--card);border-right:1px solid var(--line);
+}
+.pill{display:inline-flex;align-items:center;align-self:flex-start;gap:7px;padding:5px 11px;border-radius:99px;background:var(--soft);color:var(--p-ink);font-size:12px;font-weight:700}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--okS)}
+.nav{display:flex;flex-direction:column;flex:1;gap:5px}
+.nav button{
+  display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:13px;background:transparent;
+  color:var(--muted);font-weight:600;font-size:13.5px;text-align:left;transition:.18s;
+}
+.nav button:hover{background:var(--card2);color:var(--text)}
+.nav button.on{background:var(--grad);color:#fff;box-shadow:0 9px 20px rgba(13,148,136,.28)}
+.sfoot{margin-top:auto}
+.sfoot div{padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--card2);color:var(--muted);font-size:12px;line-height:1.5}
+.sfoot strong{display:block;margin-bottom:3px;color:var(--p-ink);font-size:12.5px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 26px;
+  background:var(--card);background:color-mix(in srgb,var(--card) 86%,transparent);border-bottom:1px solid var(--line);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.top h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-.025em}
+.top .sub{margin-top:2px;font-size:12px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:9px}
+.iconbtn{
+  display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:13px;
+  background:var(--card2);color:var(--text);transition:.18s;
+}
+.iconbtn:hover{border-color:var(--p);background:var(--soft);color:var(--p-ink)}
+.iconbtn.sm{width:33px;height:33px;border-radius:10px}
+.iconbtn.bad:hover{border-color:var(--bad);background:var(--badS);color:var(--bad)}
+.user{display:flex;align-items:center;gap:9px;padding:4px 12px 4px 4px;border:1px solid var(--line);border-radius:99px;background:var(--card2)}
+.av{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;font-size:12px;font-weight:800}
+.user b{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.user small{display:block;font-size:10.5px;color:var(--muted)}
+.content{width:100%;max-width:1320px;margin:0 auto;padding:24px}
+.view{display:flex;flex-direction:column;gap:18px;animation:up .28s ease both}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── Карточки и заголовки ────────────────────────── */
+.card{padding:21px;border:1px solid var(--line);border-radius:21px;background:var(--card);box-shadow:var(--sh)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.head h2,.head h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.015em}
+.head .sub{margin-top:2px;font-size:12px;font-weight:400;color:var(--muted)}
+.link{display:inline-flex;align-items:center;gap:5px;padding:3px 0;border:0;background:none;color:var(--p-ink);font-weight:700;font-size:12.5px}
+.link:hover{text-decoration:underline}
+.link .icon{width:15px;height:15px}
+
+/* ── Hero-блок ───────────────────────────────────── */
+.hero{
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:22px;padding:28px 30px;
+  border-radius:25px;background:var(--hero);color:#fff;box-shadow:var(--hero-shadow);
+}
+.hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);background-size:18px 18px;
+  -webkit-mask-image:linear-gradient(100deg,transparent 25%,#000 100%);mask-image:linear-gradient(100deg,transparent 25%,#000 100%);
+}
+.hero::after{content:'';position:absolute;right:-70px;top:-100px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),transparent 68%);pointer-events:none}
+.hero>*{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.eyebrow .icon{width:15px;height:15px}
+.hero h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px);font-weight:800;line-height:1.15;letter-spacing:-.035em}
+.hero p{max-width:620px;margin:0;color:rgba(255,255,255,.86);font-size:14px;line-height:1.6}
+.hact{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.hpanel{display:flex;flex-shrink:0;gap:10px}
+.mini{
+  display:flex;flex-direction:column;gap:2px;min-width:114px;padding:14px 16px;border:1px solid rgba(255,255,255,.22);border-radius:17px;
+  background:rgba(255,255,255,.13);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.mini strong{font-size:22px;line-height:1.1;letter-spacing:-.02em}
+.mini span{font-size:11.5px;color:rgba(255,255,255,.82)}
+
+/* ── Статистика ──────────────────────────────────── */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{
+  display:flex;align-items:center;gap:13px;padding:17px;border:1px solid var(--line);border-radius:19px;
+  background:var(--card);box-shadow:var(--sh);transition:transform .18s,border-color .18s;
+}
+.stat:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--p) 38%,var(--line))}
+.sicon{display:grid;place-items:center;flex-shrink:0;width:46px;height:46px;border-radius:14px}
+.sicon .icon{width:21px;height:21px}
+.t-p{background:var(--soft);color:var(--p-ink)}
+.t-ok{background:var(--okS);color:var(--ok)}
+.t-w{background:var(--warnS);color:var(--warn)}
+.t-i{background:var(--infoS);color:var(--info)}
+.stat b{display:block;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.035em}
+.stat b.sm{font-size:14px;line-height:1.3}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* ── Обзор: пары и оценки ────────────────────────── */
+.g2{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:first-child{padding-top:0}
+.row:last-child{padding-bottom:0;border:0}
+.time{padding:5px 9px;border-radius:9px;background:var(--soft);color:var(--p-ink);font-size:11.5px;font-weight:800;white-space:nowrap}
+.rmain{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+.rmain b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:700}
+.rmain span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}
+.b-n{background:var(--card2);color:var(--muted)}
+.b-p{background:var(--soft);color:var(--p-ink)}
+.b-ok{background:var(--okS);color:var(--ok)}
+.b-w{background:var(--warnS);color:var(--warn)}
+.b-b{background:var(--badS);color:var(--bad)}
+.b-i{background:var(--infoS);color:var(--info)}
+.gb{display:grid;place-items:center;flex-shrink:0;width:30px;height:30px;border-radius:10px;font-size:13px;font-weight:800}
+.g5{background:var(--okS);color:var(--ok)}
+.g4{background:var(--infoS);color:var(--info)}
+.g3{background:var(--warnS);color:var(--warn)}
+.grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.grow:first-child{padding-top:0}
+.grow:last-child{padding-bottom:0;border:0}
+.gright{display:flex;align-items:center;flex-shrink:0;gap:8px}
+.gright small{font-size:11px;color:var(--muted)}
+
+/* ── Фильтры, расписание, оценки ─────────────────── */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card2);color:var(--muted);
+  font-size:12.5px;font-weight:700;transition:.18s;
+}
+.chip:hover{border-color:var(--p);color:var(--text)}
+.chip.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 14px rgba(13,148,136,.25)}
+.class{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:9px;border:1px solid var(--line);border-radius:16px;
+  background:var(--card2);transition:border-color .18s,transform .18s;
+}
+.class:last-child{margin:0}
+.class:hover{border-color:var(--p);transform:translateX(2px)}
+.ctime{flex-shrink:0;width:100px}
+.ctime b{display:block;font-size:13px;letter-spacing:-.01em}
+.ctime span{font-size:11px;color:var(--muted)}
+.cinfo{flex:1;min-width:0}
+.cinfo b{display:block;margin-bottom:2px;font-size:14.5px}
+.cinfo span{font-size:12px;color:var(--muted)}
+.grades{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.subject{
+  display:flex;flex-direction:column;gap:10px;padding:17px;border:1px solid var(--line);border-radius:19px;
+  background:var(--card);box-shadow:var(--sh-sm);transition:border-color .18s,transform .18s;
+}
+.subject:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--p) 40%,var(--line))}
+.stop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.stop h3{margin:0 0 2px;font-size:14.5px}
+.stop small{font-size:11.5px;color:var(--muted)}
+.avg{font-size:19px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.avg small{font-size:10.5px;font-weight:600;color:var(--muted)}
+.gchips{display:flex;flex-wrap:wrap;gap:5px}
+.progress{height:7px;overflow:hidden;border-radius:99px;background:var(--card2)}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--p),var(--p2))}
+
+/* ── Формы и задачи ──────────────────────────────── */
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:11.5px;font-weight:700;color:var(--muted)}
+.inp{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:var(--text);
+  font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.inp:focus{border-color:var(--p);background:var(--card);box-shadow:0 0 0 3px var(--soft)}
+textarea.inp{min-height:100px;resize:vertical}
+.tform{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:9px;align-items:end}
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.tlist{display:flex;flex-direction:column;gap:9px}
+.task{
+  display:flex;align-items:flex-start;gap:11px;padding:14px 15px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card2);transition:border-color .18s,background .18s;
+}
+.task:hover{border-color:var(--p)}
+.task.done{opacity:.68}
+.task.done .ttitle{text-decoration:line-through;color:var(--muted)}
+.task input{flex-shrink:0;width:17px;height:17px;margin-top:3px;accent-color:var(--p);cursor:pointer}
+.tmain{flex:1;min-width:0}
+.ttitle{margin-bottom:6px;font-size:13.5px;font-weight:700;line-height:1.4;word-break:break-word}
+.tmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+
+/* ── Профиль ─────────────────────────────────────── */
+.pgrid{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.pcard{display:flex;flex-direction:column;align-items:center;gap:9px;padding:28px 20px;text-align:center}
+.pav{
+  display:grid;place-items:center;width:90px;height:90px;border-radius:50%;border:4px solid var(--soft);
+  background:var(--grad);color:#fff;font-size:29px;font-weight:800;box-shadow:0 12px 28px rgba(13,148,136,.3);
+}
+.pcard h2{margin:4px 0 0;font-size:19px}
+.pcard p{margin:0;font-size:12.5px;color:var(--muted)}
+.pminis{display:flex;gap:9px;width:100%;margin-top:8px}
+.pminis div{display:flex;flex:1;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:var(--card2)}
+.pminis b{font-size:15px}
+.pminis span{font-size:10.5px;color:var(--muted)}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.frm .full{grid-column:1/-1}
+.facts{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:16px}
+
+/* ── Мероприятия, новости, заявка ────────────────── */
+.events{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.event{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:11px;padding:19px;border:1px solid var(--line);
+  border-radius:20px;background:var(--card);box-shadow:var(--sh);transition:transform .18s,border-color .18s;
+}
+.event::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--grad);opacity:0;transition:opacity .2s}
+.event:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--p) 48%,var(--line))}
+.event:hover::before{opacity:1}
+.ehead{display:flex;gap:12px;align-items:flex-start}
+.date{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;width:54px;height:54px;
+  border-radius:14px;background:var(--soft);color:var(--p-ink);line-height:1.05;
+}
+.date b{font-size:19px;letter-spacing:-.02em}
+.date span{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.ehead h3{margin:0 0 6px;font-size:15px;letter-spacing:-.015em}
+.edesc{flex:1;margin:0;color:var(--muted);font-size:12.5px;line-height:1.55}
+.emeta{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted)}
+.emeta span{display:inline-flex;align-items:center;gap:4px}
+.emeta .icon{width:13px;height:13px}
+.efoot{display:flex;align-items:center;justify-content:space-between;gap:9px;padding-top:12px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--muted)}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.ncard{padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card2);transition:border-color .18s,transform .18s}
+.ncard:hover{transform:translateY(-2px);border-color:var(--p)}
+.ncard small{font-size:11px;font-weight:700;color:var(--p-ink)}
+.ncard h3{margin:6px 0;font-size:13.5px;line-height:1.4}
+.ncard p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.feats{display:flex;flex-direction:column;gap:13px}
+.feat{display:flex;gap:11px;align-items:flex-start}
+.ficon{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:11px;background:var(--okS);color:var(--ok)}
+.ficon .icon{width:18px;height:18px}
+.feat b{display:block;margin-bottom:2px;font-size:13px}
+.feat span{font-size:12px;color:var(--muted);line-height:1.5}
+.rgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:14px}
+.step{display:flex;gap:11px}
+.num{display:grid;place-items:center;flex-shrink:0;width:29px;height:29px;border-radius:10px;background:var(--soft);color:var(--p-ink);font-size:11.5px;font-weight:800}
+.step b{display:block;margin-bottom:2px;font-size:13px}
+.step span{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* ── Пустые состояния и тосты ────────────────────── */
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:30px 12px;text-align:center;color:var(--muted)}
+.empty .icon{width:30px;height:30px;opacity:.5}
+.empty b{color:var(--text);font-size:13.5px}
+.empty span{max-width:330px;font-size:12.5px;line-height:1.5}
+.toast{
+  position:fixed;right:22px;bottom:22px;z-index:99;display:flex;align-items:center;gap:9px;max-width:min(370px,calc(100vw - 28px));
+  padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 16px 44px rgba(0,0,0,.28);
+  font-size:13px;font-weight:700;opacity:0;transform:translateY(10px);pointer-events:none;transition:.22s;
+}
+.toast.on{opacity:1;transform:none}
+.tdot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--okS)}
+.toast.err .tdot{background:var(--bad);box-shadow:0 0 0 3px var(--badS)}
+
+/* ── Адаптив ─────────────────────────────────────── */
+@media(max-width:1050px){
+  .g2,.rgrid,.pgrid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats.three{grid-template-columns:repeat(3,1fr)}
+  .tform{grid-template-columns:1fr 1fr}
+  .tform .ft{grid-column:1/-1}
+  .tform .btn{grid-column:1/-1}
+}
+@media(max-width:860px){
+  .app{flex-direction:column}
+  .sidebar{
+    position:static;flex-direction:row;align-items:center;gap:10px;width:100%;height:auto;padding:10px 13px;overflow-x:auto;
+    border-right:0;border-bottom:1px solid var(--line);
+  }
+  .brand small,.sfoot,.pill{display:none}
+  .nav{flex-direction:row;gap:5px;overflow-x:auto}
+  .nav button{width:auto;padding:8px 11px;font-size:12.5px;white-space:nowrap}
+  .top{padding:11px 15px}
+  .content{padding:15px}
+  .grades,.events,.news{grid-template-columns:1fr}
+  .hero{flex-direction:column;align-items:flex-start;padding:24px}
+  .hpanel{display:none}
+}
+@media(max-width:620px){
+  .auth-card{padding:24px 18px;border-radius:26px}
+  .roles,.frm,.tform,.stats,.stats.three{grid-template-columns:1fr}
+  .auth-foot{flex-direction:column}
+  .user{padding:3px}
+  .user b{display:none}
+  .top h1{font-size:16px}
+  .grow,.class{flex-wrap:wrap}
+  .ctime{width:auto}
+  .hero{padding:22px}
+  .card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M20 20H2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 5.5a3.5 3.5 0 0 1 0 6.9M22 21c0-2.8-1.7-4.5-4.5-5.1"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 18l-5.8 3 1.1-6.5L2.6 9.8l6.5-.9Z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5Z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<section id="auth" class="auth">
+  <div class="auth-card">
+    <div class="brand"><div class="logo">SG</div><div><strong>StudGuest</strong><small>учебный портал · демо-режим</small></div></div>
+    <h1>Выберите роль</h1>
+    <p class="lead">Функциональный интерфейс портала: студенту — расписание, оценки и задачи, гостю — открытые мероприятия, новости и заявка на доступ.</p>
+    <div class="roles">
+      <div class="role"><div class="ricon"><svg class="icon"><use href="#i-user"/></svg></div><h3>Студент</h3><p>Расписание занятий, успеваемость, список задач и личный профиль. Данные сохраняются в браузере.</p><button class="btn btn-p" data-login="student">Войти как студент</button></div>
+      <div class="role"><div class="ricon"><svg class="icon"><use href="#i-users"/></svg></div><h3>Гость</h3><p>Открытые мероприятия и новости, запись на события и заявка на гостевой доступ.</p><button class="btn btn-p" data-login="guest">Войти как гость</button></div>
+    </div>
+    <div class="auth-foot"><span>ПЗ №23 · Разработка функционального интерфейса</span><span>Демо: данные хранятся локально</span></div>
+  </div>
+</section>
+
+<div id="app" class="app hide">
+  <aside id="sidebar" class="sidebar"></aside>
+  <div class="main">
+    <header id="top" class="top"></header>
+    <main id="content" class="content"></main>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const svg=n=>`<svg class="icon"><use href="#i-${n}"/></svg>`;
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const store={get(k,d){try{const v=localStorage.getItem('sg_'+k);return v===null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('sg_'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('sg_'+k)}catch{}}};
+const plus=(n)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const defProfile={name:'Алексей Смирнов',group:'ПЗ-23',email:'a.smirnov@studguest.ru',faculty:'Информационные технологии',about:'Студент 3 курса. Люблю фронтенд и проектирование интерфейсов.'};
+const defTasks=[{id:1,title:'Сверстать адаптивный макет ПЗ №23',subject:'Интерфейсы приложений',due:plus(1),priority:'high',done:false},{id:2,title:'Подготовить отчёт по лабораторной работе',subject:'Базы данных',due:plus(3),priority:'medium',done:false},{id:3,title:'Прочитать главу 4: «Компоненты интерфейса»',subject:'Веб-технологии',due:plus(5),priority:'low',done:false},{id:4,title:'Повторить алгоритмы сортировки',subject:'Алгоритмы и структуры данных',due:plus(-1),priority:'medium',done:true}];
+const schedule={
+'Понедельник':[{t:'09:00–10:30',s:'Веб-технологии',r:'А-204',p:'Иванов И.И.',k:'Лекция'},{t:'10:45–12:15',s:'Интерфейсы приложений',r:'Б-112',p:'Петрова А.С.',k:'Практика'},{t:'13:00–14:30',s:'Базы данных',r:'В-305',p:'Сидоров П.Н.',k:'Лаборатория'}],
+'Вторник':[{t:'09:00–10:30',s:'Математика',r:'А-101',p:'Кузнецов В.В.',k:'Лекция'},{t:'10:45–12:15',s:'Проектирование UI/UX',r:'Б-210',p:'Петрова А.С.',k:'Практика'},{t:'14:45–16:15',s:'Физика',r:'В-102',p:'Орлов Д.М.',k:'Лекция'}],
+'Среда':[{t:'09:00–10:30',s:'Алгоритмы и структуры данных',r:'А-303',p:'Смирнов К.А.',k:'Лекция'},{t:'10:45–12:15',s:'Веб-технологии',r:'А-204',p:'Иванов И.И.',k:'Лаборатория'},{t:'13:00–14:30',s:'Английский язык',r:'Г-115',p:'Белова Е.А.',k:'Практика'},{t:'14:45–16:15',s:'Интерфейсы приложений',r:'Б-112',p:'Петрова А.С.',k:'Консультация'}],
+'Четверг':[{t:'09:00–10:30',s:'Базы данных',r:'В-305',p:'Сидоров П.Н.',k:'Лекция'},{t:'10:45–12:15',s:'Физика',r:'В-102',p:'Орлов Д.М.',k:'Лаборатория'},{t:'13:00–14:30',s:'Математика',r:'А-101',p:'Кузнецов В.В.',k:'Практика'}],
+'Пятница':[{t:'09:00–10:30',s:'Проектирование UI/UX',r:'Б-210',p:'Петрова А.С.',k:'Лекция'},{t:'10:45–12:15',s:'Алгоритмы и структуры данных',r:'А-303',p:'Смирнов К.А.',k:'Практика'},{t:'13:00–14:30',s:'Английский язык',r:'Г-115',p:'Белова Е.А.',k:'Практика'}],
+'Суббота':[{t:'10:00–11:30',s:'Веб-технологии',r:'А-204',p:'Иванов И.И.',k:'Консультация'},{t:'11:45–13:15',s:'Проектирование UI/UX',r:'Б-210',p:'Петрова А.С.',k:'Защита проекта'}]};
+const days=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'], week=['Воскресенье',...days];
+const grades=[{s:'Веб-технологии',p:'Иванов И.И.',g:[5,5,4,5,5]},{s:'Интерфейсы приложений',p:'Петрова А.С.',g:[5,4,5,5]},{s:'Базы данных',p:'Сидоров П.Н.',g:[4,4,5,4]},{s:'Алгоритмы и структуры данных',p:'Смирнов К.А.',g:[5,5,5,4]},{s:'Проектирование UI/UX',p:'Петрова А.С.',g:[5,5,4,5,5]},{s:'Математика',p:'Кузнецов В.В.',g:[4,3,4,4]}];
+const recent=[{s:'Интерфейсы приложений',w:'Практическая работа №12',g:5,d:'22 дек.'},{s:'Веб-технологии',w:'Лабораторная работа №8',g:5,d:'20 дек.'},{s:'Базы данных',w:'Контрольная работа',g:4,d:'18 дек.'},{s:'Проектирование UI/UX',w:'Защита макета',g:5,d:'16 дек.'},{s:'Математика',w:'Домашнее задание №14',g:4,d:'14 дек.'}];
+const events=[{id:'e1',day:'25',mon:'дек',title:'День открытых дверей',time:'12:00–15:00',place:'Главный корпус, ауд. А-101',tag:'Open Day',seats:24,desc:'Экскурсия по кампусу, знакомство с преподавателями и лабораториями.'},{id:'e2',day:'27',mon:'дек',title:'Мастер-класс «UX для начинающих»',time:'16:00–18:00',place:'Онлайн, Zoom',tag:'Воркшоп',seats:12,desc:'Практикум по прототипированию интерфейсов в Figma.'},{id:'e3',day:'10',mon:'янв',title:'Хакатон StudGuest',time:'10:00–20:00',place:'Технопарк, коворкинг',tag:'Хакатон',seats:40,desc:'Командная разработка сервисов для студентов за один день.'},{id:'e4',day:'15',mon:'янв',title:'Лекция «Карьера в IT»',time:'18:30–20:00',place:'Актовый зал',tag:'Лекция',seats:60,desc:'Советы по резюме, портфолио и прохождению собеседований.'}];
+const news=[{d:'20 дек 2026',t:'Запущена новая версия портала StudGuest',x:'Обновлённый интерфейс, тёмная тема и личный кабинет студента.'},{d:'18 дек 2026',t:'Зимняя сессия: график консультаций',x:'Консультации преподавателей пройдут с 22 по 30 декабря.'},{d:'15 дек 2026',t:'Открыта запись на хакатон',x:'Успейте зарегистрировать команду до 8 января.'}];
+const NAV={student:[['overview','Обзор','home'],['schedule','Расписание','cal'],['grades','Оценки','chart'],['tasks','Задачи','check'],['profile','Профиль','user']],guest:[['overview','Обзор','home'],['events','Мероприятия','cal'],['request','Заявка','mail']]};
+const state={role:store.get('role',null),theme:store.get('theme','dark'),view:'overview',tasks:store.get('tasks',defTasks),profile:store.get('profile',defProfile),regs:store.get('regs',[]),reqs:store.get('reqs',[]),filter:'all',day:null};
+if(!days.includes(state.day)) state.day=schedule[week[new Date().getDay()]]?week[new Date().getDay()]:'Понедельник';
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, overall=()=>avg(grades.map(x=>avg(x.g)));
+const todayName=()=>week[new Date().getDay()], todayKey=()=>schedule[todayName()]?todayName():'Понедельник';
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
+const fdate=iso=>{if(!iso)return 'без срока';const [y,m,d]=iso.split('-').map(Number);const dt=new Date(y,m-1,d);return isNaN(dt)?iso:dt.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
+const initials=n=>(String(n||'').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('')||'SG').toUpperCase();
+const typeTone={'Лекция':'p','Практика':'i','Лаборатория':'w','Консультация':'n','Защита проекта':'ok'};
+const prTone={high:'b',medium:'w',low:'n'}, prName={high:'Высокий',medium:'Средний',low:'Низкий'};
+let toastTimer;
+function toast(msg,err=false){const el=$('#toast');el.className='toast on'+(err?' err':'');el.innerHTML=`<span class="tdot"></span><span>${esc(msg)}</span>`;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),2700)}
+const empty=(icon,title,text)=>`<div class="empty">${svg(icon)}<b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+function applyTheme(){document.documentElement.dataset.theme=state.theme}
+function login(role){state.role=role;state.view='overview';store.set('role',role);renderApp();toast(role==='student'?'Вы вошли как студент':'Вы вошли как гость')}
+function logout(){state.role=null;store.del('role');$('#app').classList.add('hide');$('#auth').classList.remove('hide');window.scrollTo(0,0)}
+function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';store.set('theme',state.theme);applyTheme();renderApp()}
+
+function renderSidebar(){const nav=NAV[state.role].map(([id,l,ic])=>`<button class="${state.view===id?'on':''}" data-nav="${id}">${svg(ic)}${l}</button>`).join('');$('#sidebar').innerHTML=`<div class="brand"><div class="logo">SG</div><div><strong>StudGuest</strong><small>ПЗ №23 · интерфейс</small></div></div><div class="pill"><span class="dot"></span>${state.role==='student'?'Студент':'Гость'}</div><nav class="nav">${nav}</nav><div class="sfoot"><div><strong>ПЗ №23</strong>Разработка функционального интерфейса</div></div>`}
+function renderTop(){const item=NAV[state.role].find(x=>x[0]===state.view)||NAV[state.role][0], st=state.role==='student', name=st?(state.profile.name||'Студент'):'Гость';$('#top').innerHTML=`<div><h1>${item[1]}</h1><div class="sub">${st?esc((state.profile.group||'Студент')+' · учебный портал'):'Гостевой доступ'}</div></div><div class="actions"><button class="iconbtn" data-theme title="${state.theme==='dark'?'Светлая тема':'Тёмная тема'}">${svg(state.theme==='dark'?'sun':'moon')}</button><div class="user"><div class="av">${esc(st?initials(name):'Г')}</div><div><b>${esc(name)}</b><small>${st?'Студент':'Гость'}</small></div></div><button class="iconbtn bad" data-logout title="Выйти">${svg('out')}</button></div>`}
+
+function studentHome(){const h=new Date().getHours(),greet=h<6?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер',first=(state.profile.name||'студент').trim().split(/\s+/)[0],tk=todayKey(),cls=schedule[tk]||[],done=state.tasks.filter(t=>t.done).length,pending=state.tasks.length-done,a=overall(),td=new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
+const rows=cls.slice(0,4).map(c=>`<div class="row"><span class="time">${esc(c.t)}</span><div class="rmain"><b>${esc(c.s)}</b><span>${esc(c.r)} · ${esc(c.p)}</span></div><span class="badge b-${typeTone[c.k]||'n'}">${esc(c.k)}</span></div>`).join('')||empty('cal','Пар нет','Сегодня занятий не запланировано.');
+const gr=recent.map(g=>`<div class="grow"><div class="rmain"><b>${esc(g.s)}</b><span>${esc(g.w)}</span></div><div class="gright"><small>${g.d}</small><span class="gb g${g.g}">${g.g}</span></div></div>`).join('');
+return `<div class="hero"><div><div class="eyebrow">${svg('star')} ПЗ №23 · Функциональный интерфейс</div><h2>${greet}, ${esc(first)}!</h2><p>${td.charAt(0).toUpperCase()+td.slice(1)} · ${cls.length?`сегодня ${cls.length} ${plural(cls.length,'пара','пары','пар')}`:'сегодня пар нет'}${pending?`, активных задач: ${pending}`:', все задачи выполнены'}.</p><div class="hact"><button class="btn btn-w" data-nav="tasks">${svg('plus')} Добавить задачу</button><button class="btn btn-t" data-nav="schedule">${svg('cal')} Расписание</button></div></div><div class="hpanel"><div class="mini"><strong>${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}</strong><span>${todayName()}</span></div><div class="mini"><strong>${a.toFixed(1)}</strong><span>средний балл</span></div></div></div>
+<div class="stats"><div class="stat"><div class="sicon t-p">${svg('star')}</div><div><b>${a.toFixed(1)}</b><span>Средний балл</span></div></div><div class="stat"><div class="sicon t-ok">${svg('check')}</div><div><b>${done}/${state.tasks.length}</b><span>Задач выполнено</span></div></div><div class="stat"><div class="sicon t-i">${svg('cal')}</div><div><b>${cls.length}</b><span>Пар сегодня</span></div></div><div class="stat"><div class="sicon t-w">${svg('chart')}</div><div><b>94%</b><span>Посещаемость</span></div></div></div>
+<div class="g2"><section class="card"><div class="head"><div><h3>Расписание на сегодня</h3><div class="sub">${tk} · ${cls.length} ${plural(cls.length,'пара','пары','пар')}</div></div><button class="link" data-nav="schedule">Всё расписание ${svg('arrow')}</button></div>${rows}</section><section class="card"><div class="head"><div><h3>Последние оценки</h3><div class="sub">за декабрь</div></div><button class="link" data-nav="grades">Все оценки ${svg('arrow')}</button></div>${gr}</section></div>`}
+
+function studentSchedule(){const sel=schedule[state.day]?state.day:todayKey(),items=schedule[sel]||[],tabs=days.map(d=>`<button class="chip ${d===sel?'on':''}" data-day="${d}">${d}${d===todayName()?' · сегодня':''}</button>`).join(''),list=items.map(c=>`<div class="class"><div class="ctime"><b>${esc(c.t)}</b><span>${esc(c.k)}</span></div><div class="cinfo"><b>${esc(c.s)}</b><span>${esc(c.r)} · ${esc(c.p)}</span></div><span class="badge b-${typeTone[c.k]||'n'}">${esc(c.k)}</span></div>`).join('')||empty('cal','Пар нет','В этот день занятий не запланировано.');
+return `<div class="card"><div class="head"><div><h2>Расписание занятий</h2><div class="sub">Выберите день недели</div></div><span class="badge b-p">${items.length} ${plural(items.length,'пара','пары','пар')}</span></div><div class="chips">${tabs}</div></div><div class="card"><div class="head"><h3>${esc(sel)}</h3>${sel===todayName()?'<span class="badge b-ok">Текущий день</span>':''}</div>${list}</div>`}
+
+function studentGrades(){const list=grades.map(x=>({...x,a:avg(x.g)})),ov=avg(list.map(x=>x.a)),best=[...list].sort((a,b)=>b.a-a.a)[0],cards=list.map(x=>`<div class="subject"><div class="stop"><div><h3>${esc(x.s)}</h3><small>${esc(x.p)}</small></div><div class="avg">${x.a.toFixed(1)} <small>/ 5</small></div></div><div class="gchips">${x.g.map(v=>`<span class="gb g${v}">${v}</span>`).join('')}</div><div class="progress"><i style="width:${Math.round(x.a/5*100)}%"></i></div></div>`).join('');
+return `<div class="stats three"><div class="stat"><div class="sicon t-p">${svg('star')}</div><div><b>${ov.toFixed(1)}</b><span>Средний балл</span></div></div><div class="stat"><div class="sicon t-i">${svg('book')}</div><div><b>${grades.length}</b><span>Изучаемых предметов</span></div></div><div class="stat"><div class="sicon t-ok">${svg('check')}</div><div><b class="sm">${esc(best.s)}</b><span>Лучший предмет</span></div></div></div><div class="grades">${cards}</div>`}
+
+function studentTasks(){const total=state.tasks.length,done=state.tasks.filter(t=>t.done).length,active=total-done,pct=total?Math.round(done/total*100):0,shown=state.tasks.filter(t=>state.filter==='active'?!t.done:state.filter==='done'?t.done:true),subs=['Интерфейсы приложений','Веб-технологии','Базы данных','Алгоритмы и структуры данных','Проектирование UI/UX','Математика','Другое'].map(s=>`<option>${esc(s)}</option>`).join(''),chips=[['all','Все',total],['active','Активные',active],['done','Выполненные',done]].map(([id,l,n])=>`<button class="chip ${state.filter===id?'on':''}" data-filter="${id}">${l} · ${n}</button>`).join('');
+const list=shown.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${t.id}" ${t.done?'checked':''} aria-label="Выполнено"><div class="tmain"><div class="ttitle">${esc(t.title)}</div><div class="tmeta"><span class="badge b-${prTone[t.priority]||'n'}">${prName[t.priority]||'Обычный'}</span><span class="badge b-n">${esc(t.subject)}</span><span>${t.due?'до '+esc(fdate(t.due)):'без срока'}</span></div></div><button class="iconbtn sm bad" data-del="${t.id}" title="Удалить">${svg('trash')}</button></div>`).join('')||empty(state.filter==='done'?'check':'check',state.filter==='done'?'Выполненных задач пока нет':'Список пуст','Добавьте новую задачу в форме выше — она сразу появится в списке.');
+return `<div class="card"><div class="head"><h3>Прогресс по задачам</h3><span class="badge b-p">Выполнено ${done} из ${total} · ${pct}%</span></div><div class="progress"><i style="width:${pct}%"></i></div></div>
+<div class="card"><div class="head"><div><h2>Новая задача</h2><div class="sub">Заполните поля и нажмите «Добавить»</div></div></div><form id="task-form" class="tform"><div class="field ft"><label>Название</label><input class="inp" name="title" placeholder="Например, доделать макет" required maxlength="120"></div><div class="field"><label>Предмет</label><select class="inp" name="subject">${subs}</select></div><div class="field"><label>Приоритет</label><select class="inp" name="priority"><option value="high">Высокий</option><option value="medium" selected>Средний</option><option value="low">Низкий</option></select></div><div class="field"><label>Срок сдачи</label><input class="inp" name="due" type="date"></div><button class="btn btn-p" type="submit">${svg('plus')} Добавить</button></form></div>
+<div class="card"><div class="head"><h3>Мои задачи</h3><span class="sub">${total} ${plural(total,'задача','задачи','задач')}</span></div><div class="filters">${chips}</div><div class="tlist">${list}</div></div>`}
+
+function studentProfile(){const p=state.profile,done=state.tasks.filter(t=>t.done).length;return `<div class="pgrid"><div class="card pcard"><div class="pav">${esc(initials(p.name))}</div><h2>${esc(p.name||'Студент')}</h2><p>${esc(p.group||'—')} · ${esc(p.faculty||'—')}</p><span class="badge b-p">Студент</span><div class="pminis"><div><b>${overall().toFixed(1)}</b><span>средний балл</span></div><div><b>${done}/${state.tasks.length}</b><span>задач</span></div></div></div>
+<div class="card"><div class="head"><div><h2>Личные данные</h2><div class="sub">Изменения сохраняются в браузере</div></div></div><form id="profile-form"><div class="frm"><div class="field"><label>ФИО</label><input class="inp" name="name" value="${esc(p.name)}" required maxlength="80"></div><div class="field"><label>Группа</label><input class="inp" name="group" value="${esc(p.group)}" maxlength="20"></div><div class="field"><label>Email</label><input class="inp" name="email" type="email" value="${esc(p.email)}" required></div><div class="field"><label>Факультет / направление</label><input class="inp" name="faculty" value="${esc(p.faculty)}" maxlength="80"></div><div class="field full"><label>О себе</label><textarea class="inp" name="about" maxlength="300">${esc(p.about)}</textarea></div></div><div class="facts"><button class="btn btn-p" type="submit">${svg('check')} Сохранить</button><button class="btn btn-g" type="button" data-logout>${svg('out')} Выйти</button><button class="btn btn-d" type="button" data-reset>Сбросить демо-данные</button></div></form></div></div>`}
+
+function guestHome(){const feat=[['cal','Открытые мероприятия','Мастер-классы, лекции, дни открытых дверей и хакатоны.'],['book','Каталог курсов','Краткие описания направлений и открытых дисциплин.'],['mail','Быстрая заявка','Оставьте заявку на доступ — ответим в течение 24 часов.'],['bell','Новости и анонсы','Следите за событиями и изменениями в расписании.']].map(([i,t,x])=>`<div class="feat"><div class="ficon">${svg(i)}</div><div><b>${t}</b><span>${x}</span></div></div>`).join(''),ev=events.slice(0,3).map(e=>`<div class="row"><div class="date" style="width:44px;height:44px;border-radius:11px"><b style="font-size:16px">${e.day}</b><span>${e.mon}</span></div><div class="rmain"><b>${esc(e.title)}</b><span>${esc(e.time)} · ${esc(e.place)}</span></div><span class="badge b-i">${esc(e.tag)}</span></div>`).join(''),nw=news.map(n=>`<div class="ncard"><small>${n.d}</small><h3>${esc(n.t)}</h3><p>${esc(n.x)}</p></div>`).join('');
+return `<div class="hero"><div><div class="eyebrow">${svg('users')} Гостевой доступ · StudGuest</div><h2>Добро пожаловать в StudGuest!</h2><p>Открытые мероприятия, новости университета и быстрая заявка на гостевой доступ — всё в одном интерфейсе.</p><div class="hact"><button class="btn btn-w" data-nav="request">${svg('mail')} Оставить заявку</button><button class="btn btn-t" data-nav="events">${svg('cal')} Все мероприятия</button></div></div><div class="hpanel"><div class="mini"><strong>${events.length}</strong><span>мероприятий</span></div><div class="mini"><strong>${state.regs.length}</strong><span>ваших записей</span></div></div></div>
+<div class="stats"><div class="stat"><div class="sicon t-p">${svg('cal')}</div><div><b>${events.length}</b><span>Ближайших мероприятий</span></div></div><div class="stat"><div class="sicon t-i">${svg('book')}</div><div><b>12</b><span>Открытых курсов</span></div></div><div class="stat"><div class="sicon t-w">${svg('clock')}</div><div><b>24 ч</b><span>Время ответа</span></div></div><div class="stat"><div class="sicon t-ok">${svg('check')}</div><div><b>${state.regs.length}</b><span>Ваших записей</span></div></div></div>
+<div class="g2"><section class="card"><div class="head"><div><h3>Что доступно гостю</h3><div class="sub">Возможности гостевого режима</div></div></div><div class="feats">${feat}</div></section><section class="card"><div class="head"><div><h3>Ближайшие мероприятия</h3><div class="sub">Открытая запись</div></div><button class="link" data-nav="events">Все ${svg('arrow')}</button></div>${ev}</section></div><section class="card"><div class="head"><div><h3>Новости и анонсы</h3><div class="sub">Что нового в StudGuest</div></div></div><div class="news">${nw}</div></section>`}
+
+function guestEvents(){const cards=events.map(e=>{const reg=state.regs.includes(e.id);return `<article class="event"><div class="ehead"><div class="date"><b>${e.day}</b><span>${e.mon}</span></div><div><h3>${esc(e.title)}</h3><span class="badge b-i">${esc(e.tag)}</span></div></div><p class="edesc">${esc(e.desc)}</p><div class="emeta"><span>${svg('clock')} ${esc(e.time)}</span><span>${svg('pin')} ${esc(e.place)}</span></div><div class="efoot"><span>Свободно мест: ${e.seats-(reg?1:0)}</span><button class="btn sm ${reg?'btn-s':'btn-p'}" data-reg="${e.id}">${reg?svg('check')+' Вы записаны':'Записаться'}</button></div></article>`}).join('');
+return `<div class="card"><div class="head"><div><h2>Открытые мероприятия</h2><div class="sub">Выберите событие и запишитесь онлайн · доступно гостям</div></div><span class="badge b-p">${events.length} ${plural(events.length,'событие','события','событий')}</span></div></div><div class="events">${cards}</div>`}
+
+function guestRequest(){const topics=['Поступление','Открытые мероприятия','Сотрудничество','Другое'].map(t=>`<option>${t}</option>`).join('');return `<div class="rgrid"><div class="card"><div class="head"><div><h2>Заявка на гостевой доступ</h2><div class="sub">Ответим в течение 24 часов</div></div></div><form id="request-form"><div class="frm"><div class="field"><label>Ваше имя</label><input class="inp" name="name" placeholder="Иван Иванов" required maxlength="80"></div><div class="field"><label>Email</label><input class="inp" name="email" type="email" placeholder="you@example.com" required></div><div class="field full"><label>Тема обращения</label><select class="inp" name="topic">${topics}</select></div><div class="field full"><label>Сообщение</label><textarea class="inp" name="message" placeholder="Расскажите, что вас интересует..." required maxlength="600"></textarea></div></div><div class="facts"><button class="btn btn-p" type="submit">${svg('mail')} Отправить заявку</button></div></form></div>
+<div class="card"><div class="head"><div><h3>Как это работает</h3><div class="sub">Три простых шага</div></div></div><div class="steps"><div class="step"><div class="num">1</div><div><b>Оставьте заявку</b><span>Укажите имя, email и тему обращения.</span></div></div><div class="step"><div class="num">2</div><div><b>Мы свяжемся с вами</b><span>Ответим в течение 24 часов и уточним детали.</span></div></div><div class="step"><div class="num">3</div><div><b>Получите доступ</b><span>Откроем гостевой доступ к мероприятиям и материалам.</span></div></div></div><div class="sfoot" style="margin-top:18px"><div><strong>Отправлено заявок: ${state.reqs.length}</strong>Все заявки сохраняются локально в демо-режиме.</div></div></div></div>`}
+
+function renderContent(){let h='';if(state.role==='student'){h=state.view==='schedule'?studentSchedule():state.view==='grades'?studentGrades():state.view==='tasks'?studentTasks():state.view==='profile'?studentProfile():studentHome()}else{h=state.view==='events'?guestEvents():state.view==='request'?guestRequest():guestHome()}$('#content').innerHTML=`<div class="view">${h}</div>`}
+function renderApp(){$('#auth').classList.add('hide');$('#app').classList.remove('hide');renderSidebar();renderTop();renderContent()}
+
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-nav]');if(nav){state.view=nav.dataset.nav;renderSidebar();renderTop();renderContent();window.scrollTo({top:0,behavior:'smooth'});return}
+ const l=e.target.closest('[data-login]');if(l){login(l.dataset.login);return}
+ if(e.target.closest('button[data-theme]')){toggleTheme();return}
+ if(e.target.closest('[data-logout]')){logout();return}
+ const d=e.target.closest('[data-day]');if(d){state.day=d.dataset.day;renderContent();return}
+ const f=e.target.closest('[data-filter]');if(f){state.filter=f.dataset.filter;renderContent();return}
+ const del=e.target.closest('[data-del]');if(del){const id=Number(del.dataset.del);state.tasks=state.tasks.filter(t=>t.id!==id);store.set('tasks',state.tasks);renderContent();toast('Задача удалена');return}
+ const reg=e.target.closest('[data-reg]');if(reg){const id=reg.dataset.reg,ev=events.find(x=>x.id===id),i=state.regs.indexOf(id);if(i>=0){state.regs.splice(i,1);toast('Запись отменена')}else{state.regs.push(id);toast(`Вы записаны на «${ev.title}»`)}store.set('regs',state.regs);renderContent();return}
+ const rs=e.target.closest('[data-reset]');if(rs&&confirm('Сбросить все демо-данные? Задачи, профиль и записи будут удалены.')){['tasks','profile','regs','reqs'].forEach(k=>store.del(k));state.tasks=JSON.parse(JSON.stringify(defTasks));state.profile={...defProfile};state.regs=[];state.reqs=[];state.filter='all';renderApp();toast('Демо-данные сброшены')}
+});
+document.addEventListener('change',e=>{const cb=e.target.closest('[data-task]');if(!cb)return;const t=state.tasks.find(x=>x.id===Number(cb.dataset.task));if(!t)return;t.done=cb.checked;store.set('tasks',state.tasks);renderApp();toast(t.done?'Задача отмечена выполненной':'Задача возвращена в активные')});
+document.addEventListener('submit',e=>{const form=e.target;
+ if(form.id==='task-form'){e.preventDefault();const fd=new FormData(form),title=String(fd.get('title')||'').trim();if(!title){toast('Введите название задачи',true);return}state.tasks.unshift({id:Date.now(),title,subject:String(fd.get('subject')||'Другое'),priority:String(fd.get('priority')||'medium'),due:String(fd.get('due')||''),done:false});store.set('tasks',state.tasks);state.filter='all';renderContent();toast('Задача добавлена')}
+ else if(form.id==='profile-form'){e.preventDefault();const fd=new FormData(form);state.profile={name:String(fd.get('name')||'').trim()||'Студент',group:String(fd.get('group')||'').trim(),email:String(fd.get('email')||'').trim(),faculty:String(fd.get('faculty')||'').trim(),about:String(fd.get('about')||'').trim()};store.set('profile',state.profile);renderApp();toast('Профиль сохранён')}
+ else if(form.id==='request-form'){e.preventDefault();const fd=new FormData(form),name=String(fd.get('name')||'').trim(),email=String(fd.get('email')||'').trim(),message=String(fd.get('message')||'').trim();if(!name||!email||!message){toast('Заполните все поля',true);return}state.reqs.push({id:Date.now(),name,email,topic:String(fd.get('topic')||'Другое'),message});store.set('reqs',state.reqs);renderContent();toast('Заявка отправлена! Мы свяжемся с вами.')}
+});
+applyTheme();if(state.role==='student'||state.role==='guest')renderApp();
+</script>
+</body>
+</html>
